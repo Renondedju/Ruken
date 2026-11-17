@@ -162,7 +162,7 @@ struct Constants<Vector2px>
 END_RUKEN_NAMESPACE
 
 // Format specialization
-template <RkSize TDimensions, typename TChar>
+template <RUKEN_NAMESPACE::RkSize TDimensions, typename TChar>
 struct std::formatter<RUKEN_NAMESPACE::Vector<TDimensions, RUKEN_NAMESPACE::Pixels>, TChar> :
 	RUKEN_NAMESPACE::VectorFormatter<TDimensions, RUKEN_NAMESPACE::Pixels, TChar>
 {};

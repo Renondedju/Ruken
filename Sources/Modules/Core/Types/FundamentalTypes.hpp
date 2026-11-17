@@ -1,10 +1,15 @@
 #pragma once
 
 #include "Build/BuildInfo.hpp"
+#include "Core/Build/Namespace.hpp"
+
+#include <cstddef>
 
 // stdint.h is used instead of cstdint on purpose, please don't modify this.
 #ifdef RUKEN_COMPILER_MSVC
     #include <stdint.h>
+
+    BEGIN_RUKEN_NAMESPACE
 
     using RkInt8  = int8_t;
     using RkInt16 = int16_t;
@@ -17,8 +22,13 @@
     using RkUint64 = uint64_t;
 
     using RkSize = size_t;
+
+    END_RUKEN_NAMESPACE
+
 #else
     #include <cstdint>
+
+    BEGIN_RUKEN_NAMESPACE
 
     using RkInt8  = std::int8_t;
     using RkInt16 = std::int16_t;
@@ -30,10 +40,11 @@
     using RkUint32 = std::uint32_t;
     using RkUint64 = std::uint64_t;
 
-    using RkSize = std::size_t;
-#endif
+    using RkSize = size_t;
 
-#include "Core/Build/Namespace.hpp"
+    END_RUKEN_NAMESPACE
+
+#endif
 
 BEGIN_RUKEN_NAMESPACE
 
@@ -51,7 +62,7 @@ using RkChar32 = char32_t;
 
 // Integers
 using RkInt  = int;
-using RkByte = char;
+using RkByte = unsigned char;
 
 // Floating points
 using RkFloat   = float;

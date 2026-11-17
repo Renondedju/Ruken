@@ -407,7 +407,7 @@ struct Constants<Vector<4, Distance<TDistanceUnit>>>
 END_RUKEN_NAMESPACE
 
 // Format specialization
-template <RkSize TDimensions, RUKEN_NAMESPACE::EDistanceUnit TDistanceUnit, typename TChar>
+template <RUKEN_NAMESPACE::RkSize TDimensions, RUKEN_NAMESPACE::EDistanceUnit TDistanceUnit, typename TChar>
 struct std::formatter<RUKEN_NAMESPACE::Vector<TDimensions, RUKEN_NAMESPACE::Distance<TDistanceUnit>>, TChar> :
 	RUKEN_NAMESPACE::VectorFormatter<TDimensions, RUKEN_NAMESPACE::Distance<TDistanceUnit>, TChar>
 {};

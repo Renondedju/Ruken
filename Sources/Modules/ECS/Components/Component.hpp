@@ -53,5 +53,5 @@ template <>
 struct std::hash<RUKEN_NAMESPACE::ComponentID>
 {
     size_t operator()(RUKEN_NAMESPACE::ComponentID const& in_value) const noexcept
-    { return static_cast<RkSize>(in_value); }
+    { return static_cast<size_t>(in_value); }
 };

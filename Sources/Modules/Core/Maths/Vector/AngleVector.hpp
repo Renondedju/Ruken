@@ -158,7 +158,7 @@ using Vector3rad = Vector<3, Radians>;
 END_RUKEN_NAMESPACE
 
 // Format specialization
-template <RkSize TDimensions, RUKEN_NAMESPACE::EAngleUnit TAngleUnit, typename TChar>
+template <RUKEN_NAMESPACE::RkSize TDimensions, RUKEN_NAMESPACE::EAngleUnit TAngleUnit, typename TChar>
 struct std::formatter<RUKEN_NAMESPACE::Vector<TDimensions, RUKEN_NAMESPACE::Angle<TAngleUnit>>, TChar> :
 	RUKEN_NAMESPACE::VectorFormatter<TDimensions, RUKEN_NAMESPACE::Angle<TAngleUnit>, TChar>
 {};
