@@ -13,8 +13,8 @@ RkVoid ResourceManager::ProvideLoader() noexcept
 template<CResourceData TResource>
 ResourceHandle<TResource> ResourceManager::Request(FilePath const& in_file_path)
 {
-	ResourceManifest* manifest {nullptr};
-	std::size_t	const hash     {std::hash<FilePath>()(in_file_path)};
+	ResourceManifest* manifest;
+	std::size_t	const hash {std::hash<FilePath>()(in_file_path)};
 
 	auto deleter = [this, hash](ResourceManifest*) {
 		std::lock_guard lock(m_manifests_mutex);

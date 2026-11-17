@@ -4,7 +4,7 @@ USING_RUKEN_NAMESPACE
 
 MemoryStreamBuffer::MemoryStreamBuffer(RkByte* in_begin, RkByte* in_end) noexcept
 {
-	this->setg(in_begin, in_begin, in_end);
+	this->setg(reinterpret_cast<char*>(in_begin), reinterpret_cast<char*>(in_begin), reinterpret_cast<char*>(in_end));
 }
 
 std::streambuf::pos_type MemoryStreamBuffer::seekoff(

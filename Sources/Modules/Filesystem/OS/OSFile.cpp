@@ -1,58 +1,76 @@
 #include "Filesystem/EFilePosition.hpp"
-#include "Filesystem/STD/StdFile.hpp"
-#include "Filesystem/STD/StdFilesystem.hpp"
+#include "Filesystem/OS/OSFile.hpp"
+#include "Filesystem/OS/OSFilesystem.hpp"
 
 #include <utility>
 
 USING_RUKEN_NAMESPACE
 
-StdFile::StdFile(FilePath const& in_path, std::filesystem::path const& in_os_path):
-	File {in_path}
+OSFile::OSFile(FilePath const& in_path, EOpenMode const in_open_mode, std::filesystem::path const& in_os_path):
+	File {in_path, in_open_mode}
 {
-	// TODO: Use fstream instead
+	std::string_view mode_string;
+	switch (in_open_mode)
+	{
+		case EOpenMode::R_Only:
+			mode_string = "rb";
+			break;
+		case EOpenMode::RW_Only:
+			mode_string = "rb+";
+			break;
+		case EOpenMode::RW_Create:
+			mode_string = "ab";
+			break;
+		case EOpenMode::RW_CreateAndErase:
+			mode_string = "wb+";
+			break;
+
+		default:
+			std::unreachable();
+	}
+
 	auto file_path = in_os_path.generic_string();
-	file_handle    = std::fopen(file_path.c_str(), "ab+");
+	file_handle    = std::fopen(file_path.c_str(), mode_string.data());
 
 	if (!file_handle)
 		throw Exception(std::format("Failed to open file named : {}", file_path));
 }
 
-StdFile::~StdFile() noexcept
+OSFile::~OSFile() noexcept
 {
-	std::fclose(file_handle);
+	if (file_handle)
+		std::fclose(file_handle);
 }
 
-IOTask<RkSize> StdFile::Read(RkVoid* in_destination, FileCursor const in_start_position, RkSize const in_size) const
+IOTask<RkSize> OSFile::Read(RkVoid* in_destination, FileCursor const in_start_position, RkSize const in_size) const
 {
 	std::fseek(file_handle, static_cast<long>(in_start_position.offset), GetOrigin(in_start_position.position));
 	std::size_t bytes_read {std::fread(in_destination, sizeof(RkByte), in_size, file_handle)};
 
-	// TODO: Check if ferror and errno could catch an error from another thread.
 	if (std::ferror(file_handle))
 		throw ErrnoException(errno);
 
 	co_return bytes_read;
 }
 
-IOTask<RkSize> StdFile::Write(RkVoid const* in_source, FileCursor const in_start_position, RkSize const in_size)
+IOTask<RkSize> OSFile::Write(RkVoid const* in_source, FileCursor const in_start_position, RkSize const in_size)
 {
 	std::fseek(file_handle, static_cast<long>(in_start_position.offset), GetOrigin(in_start_position.position));
 	std::size_t bytes_written {std::fwrite(in_source, sizeof(RkByte), in_size, file_handle)};
 
-	// TODO: Check if ferror and errno could catch an error from another thread.
 	if (std::ferror(file_handle))
 		throw ErrnoException(errno);
 
 	co_return bytes_written;
 }
 
-RkSize StdFile::GetFileSize() const
+RkSize OSFile::GetFileSize() const
 {
 	std::fseek(file_handle, 0, SEEK_END);
 	return std::ftell(file_handle);
 }
 
-int StdFile::GetOrigin(EFilePosition const in_position) noexcept
+int OSFile::GetOrigin(EFilePosition const in_position) noexcept
 {
 	switch (in_position)
 	{

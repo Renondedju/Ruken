@@ -18,7 +18,7 @@ struct MemoryStreamBuffer final : std::streambuf
 	 * @param in_begin Begin pointer
 	 * @param in_end End pointer
 	 */
-	explicit MemoryStreamBuffer(RkByte* in_begin, RkByte* in_end) noexcept;
+	explicit MemoryStreamBuffer  (RkByte* in_begin, RkByte* in_end) noexcept;
 	MemoryStreamBuffer			 (MemoryStreamBuffer const&) = default;
 	MemoryStreamBuffer			 (MemoryStreamBuffer&&)	     = default;
 	MemoryStreamBuffer& operator=(MemoryStreamBuffer const&) = default;

@@ -2,6 +2,7 @@
 
 #include "Filesystem/FileCursor.hpp"
 #include "Filesystem/IOJobQueue.hpp"
+#include "Filesystem/EOpenMode.hpp"
 #include "Filesystem/FilePath.hpp"
 
 BEGIN_RUKEN_NAMESPACE
@@ -14,7 +15,8 @@ struct File
 {
 	#pragma region Members
 
-	const FilePath path;
+	const FilePath  path;
+	const EOpenMode open_mode;
 
 	#pragma endregion
 
@@ -23,9 +25,11 @@ struct File
 	/**
 	 * Default constructor
 	 * @param in_path Path of the file.
+	 * @param in_open_mode Open mode.
 	 */
-	explicit File(FilePath const& in_path) noexcept:
-		path {in_path}
+	explicit File(FilePath const& in_path, EOpenMode const in_open_mode) noexcept:
+		path      {in_path},
+		open_mode {in_open_mode}
 	{}
 
 	File           (File const& in_copy) = default;
@@ -57,7 +61,7 @@ struct File
 	 * The file pointer also gets pushed by the number of bytes written.
 	 *
 	 * @param in_source Address of a buffer to read from.
-	 * @param in_start_position Start position of the write.
+	 * @param in_start_position Start position of write.
 	 * @param in_size Number of bytes to write.
 	 * @return Number of bytes actually written.
 	 */

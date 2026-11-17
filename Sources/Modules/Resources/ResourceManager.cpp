@@ -29,7 +29,7 @@ IOTask<RkVoid> ResourceManager::Load(ResourceManifest* in_manifest, ResourceLoad
 
 	try
 	{
-		FileHandle    const file(filesystem->Open(in_filepath));
+		FileHandle    const file(filesystem->Open(in_filepath, EOpenMode::R_Only));
 		std::vector<RkByte> data(file	   ->GetFileSize());
 
 		co_await file->Read(data.data(), {}, data.size());

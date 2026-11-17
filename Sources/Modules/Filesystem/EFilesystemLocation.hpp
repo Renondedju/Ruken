@@ -12,10 +12,12 @@ enum class EFilesystemLocation
 {
 	ProjectDirectory,
 	ImportedAssets,
+	SourceModules,
 	Temporary,
 };
 
 /// @brief Transforms a filesystem location to a string
+/// TODO: c++26 enum to string
 inline std::string EFilesystemLocationToString(EFilesystemLocation const in_location)
 {
 	switch (in_location)
@@ -24,6 +26,8 @@ inline std::string EFilesystemLocationToString(EFilesystemLocation const in_loca
 			return "ProjectDirectory";
 		case EFilesystemLocation::ImportedAssets:
 			return "ImportedAssets";
+		case EFilesystemLocation::SourceModules:
+			return "SourceModules";
 		case EFilesystemLocation::Temporary:
 			return "Temporary";
 

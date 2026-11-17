@@ -10,7 +10,7 @@ AssetImporter::AssetImporter(ServiceProvider& in_provider) noexcept:
 	Service {in_provider, typeid(AssetImporter)}
 {}
 
-IOTask<RkVoid> AssetImporter::Import(FilePath const& in_file_path) const noexcept
+IOTask<RkVoid> AssetImporter::Import(FilePath const in_file_path) const noexcept
 {
 	// --- 1. Setup & safety
 	std::filesystem::path const& extension  {in_file_path.path.extension()};
@@ -25,19 +25,25 @@ IOTask<RkVoid> AssetImporter::Import(FilePath const& in_file_path) const noexcep
 	// --- 2. Import
 	ImportContext context {
 		.services   = m_service_provider,
-		.asset_file = filesystem->Open(in_file_path),
+		.asset_file = filesystem->Open(in_file_path, EOpenMode::R_Only),
 		.resources  = {} // To be filled by the importer
 	};
 
+	if (auto const* logger {m_service_provider.LocateService<Logger>()})
+		logger->Info(service_name, "Importing file named {}", in_file_path.ToString());
+
 	co_await importer->Import(context);
 
-	// For each extracted resource, writing it back to disk
-	co_await ParallelForeach(context.resources,
-		[&](ImportContext::ResourceData const& in_resource) -> IOTask<RkSize> {
+	// --- 3. Writing back to disk.
 
-		return filesystem
-			->Open (in_resource.path)
-			->Write(in_resource.data.data(), {}, in_resource.data.size());
+	// Files handles are opened outside the async write loop to keep them alive during the process.
+	auto file_handles {std::ranges::to<std::vector>(std::views::transform(context.resources, [&](auto const& in_resource) {
+		return filesystem->Open(in_resource.path, EOpenMode::RW_CreateAndErase);
+	}))};
+
+	co_await ParallelForeach(std::views::zip(file_handles, context.resources),
+		[&](FileHandle const& in_handle, ImportContext::ResourceData const& in_data) -> IOTask<RkSize> {
+			return in_handle->Write(in_data.data.data(), {}, in_data.data.size());
 	});
 }
 

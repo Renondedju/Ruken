@@ -9,17 +9,17 @@ target_sources(RkFilesystem PUBLIC
         FILE_SET HEADERS FILES
     Filesystem.hpp
     EFilesystemLocation.hpp
-        FilePath.hpp
+    FilePath.hpp
     IOJobQueue.hpp
     File.hpp
-        STD/StdFilesystem.hpp
-        STD/StdFile.hpp
+    OS/OSFilesystem.hpp
+    OS/OSFile.hpp
     FileCursor.hpp
 )
 
 target_sources(RkFilesystem PRIVATE
-        STD/StdFilesystem.cpp
-        STD/StdFile.cpp
+    OS/OSFilesystem.cpp
+    OS/OSFile.cpp
     Filesystem.cpp
 )
 

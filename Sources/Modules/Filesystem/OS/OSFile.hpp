@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Filesystem/EFilePosition.hpp"
+#include "Filesystem/EOpenMode.hpp"
 #include "Filesystem/File.hpp"
 
 BEGIN_RUKEN_NAMESPACE
@@ -8,21 +9,22 @@ BEGIN_RUKEN_NAMESPACE
 /**
  * File implementation of the underlying operating system's filesystem.
  */
-struct StdFile final: File
+struct OSFile final: File
 {
 	#pragma region Lifetime
 
 	/**
 	 * Default constructor
 	 * @param in_path Path of the file.
+	 * @param in_open_mode Open mode.
 	 * @param in_os_path Full OS path.
 	 */
-	explicit StdFile(FilePath const& in_path, std::filesystem::path const& in_os_path);
-	StdFile           (StdFile const& in_copy) = default;
-	StdFile           (StdFile&&      in_move) = default;
-	StdFile& operator=(StdFile const& in_copy) = delete;
-	StdFile& operator=(StdFile&&      in_move) = delete;
-	~StdFile() noexcept override;
+	explicit OSFile(FilePath const& in_path, EOpenMode in_open_mode, std::filesystem::path const& in_os_path);
+	OSFile           (OSFile const& in_copy) = default;
+	OSFile           (OSFile&&      in_move) = default;
+	OSFile& operator=(OSFile const& in_copy) = delete;
+	OSFile& operator=(OSFile&&      in_move) = delete;
+	~OSFile() noexcept override;
 
 	#pragma endregion
 
