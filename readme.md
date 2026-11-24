@@ -1,11 +1,11 @@
 # Ruken
  
 Ruken is fully asynchronous, data oriented and Vulkan based game engine. Link to the latest release [here](https://github.com/Renondedju/Ruken/releases).  
-No generative AI was used and will ever be used for the development of this project. This is a toy project meant for experimentation.
 
 Here is the table of content :
 <!-- TOC -->
 * [Ruken](#ruken)
+  * [AI Disclamer](#ai-disclamer)
   * [Philosophy](#philosophy)
   * [Main Features](#main-features)
     * [Job System](#job-system)
@@ -13,6 +13,13 @@ Here is the table of content :
       * [2. Awaitables](#2-awaitables)
   * [To Do](#to-do)
 <!-- TOC -->
+
+## AI Disclamer
+
+I do not use any generative AI to write this project.  
+Ruken is a toy project. The goal here is to have fun, learn new things along the way, experiment, and try to make a modern game engine 
+using the latest c++ features.  
+Besides the many disadvantages it has, writing code with AI simply is not fun and is not the point.
 
 ## Philosophy
 
@@ -130,7 +137,7 @@ There are a lot of things I plan on doing with this engine, of which I keep trac
 - Hot Reloading of modules
 - Automatic hot reloading of resources with a file watchdog
 - Automatic serialization *(waiting for c++26's compile time reflexion)*
-- Unit Testing
+- More Unit Testing
 - Visual Editor *(c++26)*
 - Command parser
 
