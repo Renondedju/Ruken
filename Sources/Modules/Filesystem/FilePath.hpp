@@ -14,7 +14,7 @@ struct FilePath
 	std::filesystem::path path;
 
 	std::string ToString() const noexcept
-	{ return (EFilesystemLocationToString(location) / path).generic_string(); }
+	{ return EFilesystemLocationToString(location) + ':' + path.generic_string(); }
 
 	RkBool operator==(FilePath const& in_other) const
 	{

@@ -10,6 +10,20 @@ ResourceManager::ResourceManager(ServiceProvider& in_provider) noexcept:
 	Service {in_provider, typeid(ResourceManager)}
 {}
 
+RkVoid ResourceManager::ProvideResource(FilePath const& in_file_path, ImmutableByteArrayPtr const in_data)
+{
+	ResourceManifest* manifest;
+
+	// Fetching the manifest
+	{
+		std::lock_guard lock(m_manifests_mutex);
+		manifest = &m_manifests[std::hash<FilePath>()(in_file_path)];
+	}
+
+	// Loading from RAM
+	AsyncLoad(manifest, in_file_path, in_data);
+}
+
 ResourceLoader* ResourceManager::GetCompatibleLoader(std::filesystem::path const& in_extension) const
 {
 	// TODO: Use unordered map ?
@@ -22,32 +36,54 @@ ResourceLoader* ResourceManager::GetCompatibleLoader(std::filesystem::path const
 	return nullptr;
 }
 
-IOTask<RkVoid> ResourceManager::Load(ResourceManifest* in_manifest, ResourceLoader const* in_loader, FilePath const in_filepath) const noexcept
+IOTask<RkVoid> ResourceManager::AsyncLoad(ResourceManifest* in_manifest,
+									      FilePath   const  in_filepath) const noexcept
 {
-	Filesystem* filesystem {m_service_provider.LocateService<Filesystem>()};
+	Filesystem*	 filesystem {m_service_provider.LocateService<Filesystem>()};
 	RUKEN_ASSERT(filesystem, "Cannot load resources without a filesystem.");
+
+	std::vector<RkByte> data {};
 
 	try
 	{
-		FileHandle    const file(filesystem->Open(in_filepath, EOpenMode::R_Only));
-		std::vector<RkByte> data(file	   ->GetFileSize());
+		FileHandle const file(filesystem->Open(in_filepath, EOpenMode::R_Only));
+		data.resize(file->GetFileSize());
 
 		co_await file->Read(data.data(), {}, data.size());
 
-		ResourcePtr const resource {co_await in_loader->Load(LoadContext {
-			.services  = m_service_provider,
-			.file_path = in_filepath,
-			.data      = std::move(data)
-		})};
-
-		in_manifest->resource_ptr.exchange(resource, std::memory_order_relaxed);
-		in_manifest->load_event  .Trigger();
+		AsyncLoad(in_manifest, in_filepath, MakeImmutableByteArrayPtr(std::move(data)));
 	}
 	catch (...)
 	{
-		in_manifest->load_event  .Trigger(std::current_exception());
+		if (Logger const* logger {m_service_provider.LocateService<Logger>()}; logger)
+			logger->Exception(service_name, "Failed to load the resource named {}", in_filepath.ToString());
+	}
+}
 
-		if (auto const* logger {m_service_provider.LocateService<Logger>()})
-			logger->Exception(service_name, "A resource could not be loaded.");
+IOTask<RkVoid> ResourceManager::AsyncLoad(ResourceManifest*		      in_manifest,
+									      FilePath			    const in_filepath,
+									      ImmutableByteArrayPtr const in_data) const noexcept
+{
+	try
+	{
+		ResourceLoader const* loader {GetCompatibleLoader(in_filepath.path.extension())};
+		if (!loader)
+			throw Exception(std::format("Attempted to load a resource named '{}' but there is no compatible loader.", in_filepath.ToString()));
+
+		ResourcePtr const resource {co_await loader->Load(LoadContext {
+			.services  = m_service_provider,
+			.file_path = in_filepath,
+			.data      = in_data
+		})};
+
+		in_manifest->resource_ptr	  .exchange(resource, std::memory_order_relaxed);
+		in_manifest->load_notification.Trigger();
+	}
+	catch (...)
+	{
+		in_manifest->load_notification.Trigger(std::current_exception());
+
+		if (Logger const* logger {m_service_provider.LocateService<Logger>()}; logger)
+			logger->Exception(service_name, "Failed to load the resource named {}", in_filepath.ToString());
 	}
 }

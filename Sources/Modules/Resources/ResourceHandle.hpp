@@ -29,7 +29,7 @@ struct ResourceHandle
 	RkVoid Exchange(ResourcePtr<TData>&& in_data) noexcept;
 
 	/// @brief Returns an event that is triggered when the resource finished loading.
-	[[nodiscard]] ResourceLoadEvent const& LoadEvent() const;
+	[[nodiscard]] ResourceLoadNotification const& LoadNotification() const;
 
 	/// @brief Returns the current data pointer.
 	/// @note This is meant to be called periodically to make sure to point

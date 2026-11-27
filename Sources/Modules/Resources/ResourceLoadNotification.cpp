@@ -1,8 +1,8 @@
-#include "Resources/ResourceLoadEvent.hpp"
+#include "Resources/ResourceLoadNotification.hpp"
 
 USING_RUKEN_NAMESPACE
 
-ResourceLoadEvent::ResourceLoadEvent(RkBool const in_triggered) noexcept
+ResourceLoadNotification::ResourceLoadNotification(RkBool const in_triggered) noexcept
 {
 	if (in_triggered)
 		Trigger();
@@ -12,7 +12,7 @@ ResourceLoadEvent::ResourceLoadEvent(RkBool const in_triggered) noexcept
 //
 // Trigger is non const on purpose, this makes it so that having a
 // const references to the object allows to wait for it but not trigger it.
-RkVoid ResourceLoadEvent::Trigger(std::exception_ptr const& in_exception) noexcept
+RkVoid ResourceLoadNotification::Trigger(std::exception_ptr const& in_exception) noexcept
 {
 	m_exception = in_exception;
 
@@ -20,15 +20,15 @@ RkVoid ResourceLoadEvent::Trigger(std::exception_ptr const& in_exception) noexce
 	SignalConsume();
 }
 
-ResourceLoadEvent::Awaiter ResourceLoadEvent::operator co_await() const noexcept
+ResourceLoadNotification::Awaiter ResourceLoadNotification::operator co_await() const noexcept
 {
-	return ResourceLoadEvent::Awaiter {
+	return ResourceLoadNotification::Awaiter {
 		ManualResetEvent::operator co_await(),
 		*this
 	};
 }
 
-void ResourceLoadEvent::Awaiter::await_resume() const
+void ResourceLoadNotification::Awaiter::await_resume() const
 {
 	if (owner.m_exception)
 		std::rethrow_exception(owner.m_exception);

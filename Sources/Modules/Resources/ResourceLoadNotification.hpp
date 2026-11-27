@@ -4,7 +4,7 @@
 
 BEGIN_RUKEN_NAMESPACE
 
-struct ResourceLoadEvent : ManualResetEvent
+struct ResourceLoadNotification : ManualResetEvent
 {
 	#pragma region Lifetime
 
@@ -12,12 +12,12 @@ struct ResourceLoadEvent : ManualResetEvent
 	 * Constructor.
 	 * @param in_triggered True if Trigger should be called during construction.
 	 */
-	explicit ResourceLoadEvent(RkBool in_triggered = false) noexcept;
-	ResourceLoadEvent(ResourceLoadEvent&&)	    		   = delete;
-	ResourceLoadEvent(ResourceLoadEvent const&) 		   = delete;
-	ResourceLoadEvent& operator=(ResourceLoadEvent const&) = delete;
-	ResourceLoadEvent& operator=(ResourceLoadEvent&&)      = delete;
-	~ResourceLoadEvent() = default;
+	explicit ResourceLoadNotification(RkBool in_triggered = false) noexcept;
+	ResourceLoadNotification(ResourceLoadNotification&&)	    		   = delete;
+	ResourceLoadNotification(ResourceLoadNotification const&) 		   = delete;
+	ResourceLoadNotification& operator=(ResourceLoadNotification const&) = delete;
+	ResourceLoadNotification& operator=(ResourceLoadNotification&&)      = delete;
+	~ResourceLoadNotification() = default;
 
 	#pragma endregion
 
@@ -34,9 +34,9 @@ struct ResourceLoadEvent : ManualResetEvent
 		std::exception_ptr m_exception {};
 };
 
-struct ResourceLoadEvent::Awaiter: AsyncAwaiter
+struct ResourceLoadNotification::Awaiter: AsyncAwaiter
 {
-	ResourceLoadEvent const& owner;
+	ResourceLoadNotification const& owner;
 
 	/// @brief Throws if Trigger has been called with a non-null pointer.
 	void await_resume() const;

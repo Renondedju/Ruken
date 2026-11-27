@@ -65,7 +65,10 @@ struct AssetImporter final : Service
 	RkVoid ProvideImporter() { m_importers.emplace_back(std::make_unique<TImporter>()); }
 
 	/// @brief Tries to import the passed file.
-	IOTask<RkVoid> Import(FilePath in_file_path) const noexcept;
+	/// @param in_file_path Asset file path to import.
+	/// @param in_load_resources When true, will provide the resulting resources to the first resource manager
+	///							 found in the parent service provider.
+	IOTask<RkVoid> Import(FilePath in_file_path, RkBool in_load_resources) const noexcept;
 
 	#pragma endregion
 

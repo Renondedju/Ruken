@@ -34,12 +34,7 @@ FileHandle OSFilesystem::Open(FilePath const& in_path, EOpenMode const in_open_m
 	// Checking for non-existing files
 	if ((in_open_mode == EOpenMode:: R_Only ||
 		 in_open_mode == EOpenMode::RW_Only) && !exists(real_path))
-	{
-		if (auto const logger {m_service_provider.LocateService<Logger>()})
-			logger->Error(service_name, "Attempted to open non-existent file named {}", real_path.string());
-
 		return nullptr;
-	}
 
 	// TODO c++26 enum to string
 	if (auto const logger {m_service_provider.LocateService<Logger>()})

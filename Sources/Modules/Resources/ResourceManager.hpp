@@ -26,7 +26,7 @@ using ResourceIdentifier = std::size_t;
  * applying some kind of pre-processing to optimize the runtime. (Ex.: A .fbx file containing multiple models).
  *
  * This process is usually done ahead of time, although you could make it happen at runtime with proper care.
- * Importers are not (yet ?) required to use a Filesystem service to read an asset.
+ * Importers are not required to use a ruken::Filesystem service to read an asset because some might simply not support it.
  * Resulting artifacts are then serialized to the filesystem, ready to be picked up by the runtime.
  *
  * | ----------- AHEAD OF TIME ------------ | ------------ RUNTIME --------------------- |
@@ -44,7 +44,6 @@ struct ResourceManager final : Service
 
 	#pragma region Lifetime
 
-	/// @brief Constructor
 	explicit ResourceManager(ServiceProvider& in_provider) noexcept;
 	ResourceManager(ResourceManager const&)	           = delete;
 	ResourceManager(ResourceManager&&)		           = delete;
@@ -60,9 +59,17 @@ struct ResourceManager final : Service
 	template <typename TLoader> requires std::is_base_of_v<ResourceLoader, TLoader>
 	RkVoid ProvideLoader() noexcept;
 
-	/// @brief Tries to load the passed file.
+	/// @brief Returns the corresponding resource handle and starts loading it from disk asynchronously if needed.
 	template <CResourceData TResource>
 	ResourceHandle<TResource> Request(FilePath const& in_file_path);
+
+	/// @brief Provides a new version of a resource.
+	template<CResourceData TResource>
+	ResourceHandle<TResource> ProvideResource(FilePath const& in_file_path, ResourcePtr<TResource> in_resource);
+
+	/// @brief Provides a new version of a resource from raw bytes.
+	///		   This is useful to avoid having to read back from disc when imported data is still in memory.
+	RkVoid ProvideResource(FilePath const& in_file_path, ImmutableByteArrayPtr in_data);
 
 	#pragma endregion
 
@@ -81,8 +88,9 @@ struct ResourceManager final : Service
 		/// @brief Looks though the importers and returns the first compatible one or nullptr if not found.
 		ResourceLoader* GetCompatibleLoader(std::filesystem::path const& in_extension) const;
 
-		/// @brief Waits for in_loading_task to finish and exchanges the Resource pointer of the passed in_manifest.
-		IOTask<RkVoid> Load(ResourceManifest* in_manifest, ResourceLoader const* in_loader, FilePath in_filepath) const noexcept;
+		/// @brief Loads or updates asynchronously the actual contents of a resource into the manager.
+		IOTask<RkVoid> AsyncLoad(ResourceManifest* in_manifest, FilePath in_filepath) const noexcept;
+		IOTask<RkVoid> AsyncLoad(ResourceManifest* in_manifest, FilePath in_filepath, ImmutableByteArrayPtr in_data) const noexcept;
 
 		#pragma endregion
 };

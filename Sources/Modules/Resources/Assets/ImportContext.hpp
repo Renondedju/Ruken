@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Resources/ImmutableByteArrayPtr.hpp"
 #include "Core/ServiceProvider.hpp"
 #include "Filesystem/File.hpp"
 
@@ -9,8 +10,8 @@ struct ImportContext
 {
 	struct ResourceData
 	{
-		std::vector<RkByte> data {};
-		FilePath			path {};
+		ImmutableByteArrayPtr data {};
+		FilePath		      path {};
 	};
 
 	ServiceProvider const&	  services;

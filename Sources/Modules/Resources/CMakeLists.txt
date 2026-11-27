@@ -12,18 +12,16 @@ target_sources(RkResources PUBLIC
         ResourceLoader.hpp
         ResourceManifest.hpp
         ResourceHandle.inl
-        ResourceLoadEvent.hpp
+        ResourceLoadNotification.hpp
         Assets/AssetImporter.hpp
         Assets/ImportContext.hpp
         ResourceManager.hpp
-        MemoryStreamBuffer.hpp
 )
 
 target_sources(RkResources PRIVATE
         ResourceManager.cpp
-        ResourceLoadEvent.cpp
+        ResourceLoadNotification.cpp
         Assets/AssetImporter.cpp
-        MemoryStreamBuffer.cpp
 )
 
 target_link_libraries(RkResources PUBLIC RkCore)
